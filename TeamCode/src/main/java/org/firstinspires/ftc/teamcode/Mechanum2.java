@@ -139,11 +139,11 @@ public class Mechanum2 extends OpMode {
         /*
         drive stuff--------------------------------------------------------------------------
          */
-        if (gamepad2.dpad_left){
+        if (gamepad2.dpadLeftWasPressed()){
             hood_position_two += 0.05;
-        }else if (gamepad2.dpad_right){
+        }else if (gamepad2.dpadRightWasPressed()){
             hood_position_two -= 0.05;
-        }else if (gamepad2.dpad_down){
+        }else if (gamepad2.dpadDownWasPressed()){
             hood_position_two = 0.03;
         }
         hood_position_two = Range.clip(hood_position_two, 0.03, 0.43);
