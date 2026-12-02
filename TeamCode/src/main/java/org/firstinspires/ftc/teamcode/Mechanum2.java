@@ -281,7 +281,7 @@ public class Mechanum2 extends OpMode {
             flywheel.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(P, I, D, F));
             flywheel.setVelocity(target_velocity_pollen);
         } else {
-            flywheel.setPower(0);
+            flywheel.setVelocity(0);
         }
 
 
