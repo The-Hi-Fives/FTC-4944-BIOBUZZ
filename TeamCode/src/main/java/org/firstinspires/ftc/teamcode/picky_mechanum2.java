@@ -31,7 +31,7 @@ public class picky_mechanum2 extends OpMode {
     DcMotorEx flywheel;
     DcMotorEx turret;
     DcMotor passof;
-    Servo hood;
+    Servo adjuster;
 
     private GoBildaPinpointDriver pinpoint;
     private Limelight3A limelight;
@@ -47,10 +47,13 @@ public class picky_mechanum2 extends OpMode {
     private int turret_t_count;
 
     private double hood_position_two = 0.04;
-    public static final double P = 2.5;
-    public static final double I = 0.1;
-    public static final double D =0.2;
-    public static final double F = 0.5;
+    public static double P = 1.2;
+    public static double I = 0.117;
+    public static double D = 0.0000;
+    public static double F = 11.7;
+
+    private PIDFCoefficients pidfOrig;
+    private PIDFCoefficients pidfModified;
 
     @Override
     public void init() {
@@ -93,19 +96,24 @@ public class picky_mechanum2 extends OpMode {
         flywheel = hardwareMap.get(DcMotorEx.class, "flywheel");
         flywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         flywheel.setDirection(DcMotor.Direction.REVERSE);
-
-//
-//        PIDFCoefficients pidfNew = new PIDFCoefficients(P,I,D,F);
-//        flywheel.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfNew);
+        flywheel.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
 
 
+        pidfOrig = flywheel.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER);
+
+// 2. Apply your custom PIDF values
+        PIDFCoefficients pidfNew = new PIDFCoefficients(P, I, D, F);
+        flywheel.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfNew);
+
+// 3. Read back the updated values to confirm they applied
+        pidfModified = flywheel.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER);
 
         turret = hardwareMap.get(DcMotorEx.class, " turret");
         turret.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         turret.setDirection(DcMotorSimple.Direction.REVERSE);
 
-        hood = hardwareMap.get(Servo.class, "hood");
-        hood.setDirection(Servo.Direction.FORWARD);
+        adjuster = hardwareMap.get(Servo.class, "adjuster");
+        adjuster.setDirection(Servo.Direction.FORWARD);
 
     }
 
@@ -115,32 +123,30 @@ public class picky_mechanum2 extends OpMode {
 
     @Override
     public void loop() {
-//        PIDFCoefficients pidfOrig = flywheel.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER);
-//        PIDFCoefficients pidfModified = flywheel.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER);
-//
-//        telemetry.addData("P I D F (orig", "%.04f", "%.04f", "%.04f", "%0.4f", pidfOrig.p, pidfOrig.i, pidfOrig.d, pidfOrig.f);
-//        telemetry.addData("PIDF (modified","%.04f", "%.04f", "%.04f", "%0.4f", pidfModified.p, pidfModified.i, pidfModified.d, pidfModified.f);
-        telemetry.addData("Run time (sec)", getRuntime());
+
+        telemetry.addData("P I D F (orig)", "%.04f, %.04f, %.04f, %.04f",
+                pidfOrig.p, pidfOrig.i, pidfOrig.d, pidfOrig.f);
+
+        telemetry.addData("P I D F (mod)", "%.04f, %.04f, %.04f, %.04f",
+                pidfModified.p, pidfModified.i, pidfModified.d, pidfModified.f);
+
+        telemetry.addData("Run time (sec)", "%.2f", getRuntime());
 
         double target_velocity_nectar = 2100.0;
         double target_velocity_pollen = 1630.0;
         double hood_p = 0;
         double turret_p = 0;
-        double hood_position = hood.getPosition();
-
-
+        double hood_position = adjuster.getPosition();
+        telemetry.addData("Adjuster", adjuster.getPosition());
+        if(gamepad1.dpadLeftWasPressed()){
+            adjuster.setPosition(0.5);
+        } else if (gamepad1.dpadRightWasPressed()){
+            adjuster.setPosition(0);
+        }
         LLResult llResult = limelight.getLatestResult();
         /*
         drive stuff--------------------------------------------------------------------------
          */
-        if (gamepad2.dpad_left){
-            hood_position_two += 0.05;
-        }else if (gamepad2.dpad_right){
-            hood_position_two -= 0.05;
-        }else if (gamepad2.dpad_down){
-            hood_position_two = 0.03;
-        }
-        hood_position_two = Range.clip(hood_position_two, 0.03, 0.43);
 
         if (gamepad1.dpadUpWasPressed()){
             pinpoint.resetPosAndIMU();
@@ -151,13 +157,13 @@ public class picky_mechanum2 extends OpMode {
         telemetry.addData("Heading", botHeading);
 
         // setup for driving
-        double forward = -gamepad1.left_stick_y;
-        double strafe = gamepad1.left_stick_x;
+        double forward_ = -gamepad1.left_stick_y;
+        double strafe_ = gamepad1.left_stick_x;
         double turn = gamepad1.right_stick_x;
 
         // start up the field centric's makes forward always forward!
-        double strafe_ = strafe*Math.cos(botHeading) + forward*Math.sin(botHeading);
-        double forward_ = forward*Math.cos(botHeading) - strafe*Math.sin(botHeading);
+//        double strafe_ = strafe*Math.cos(botHeading) + forward*Math.sin(botHeading);
+//        double forward_ = forward*Math.cos(botHeading) - strafe*Math.sin(botHeading);
 
         //adjusters for drive speed and a denominator to keep the motors at a constant speed of 1
         double drive_speed = gamepad1.left_trigger;
@@ -176,7 +182,7 @@ public class picky_mechanum2 extends OpMode {
         //literally the intake doesn't need to be very complicated
         if (gamepad1.right_trigger_pressed || gamepad2.right_trigger_pressed) {
             intake.setPower(1);
-            passof.setPower(0.5);
+            passof.setPower(0.7);
         }else if (gamepad1.left_trigger_pressed || gamepad2.left_trigger_pressed) {
             //Reverse
             intake.setPower(-1);
@@ -199,8 +205,8 @@ public class picky_mechanum2 extends OpMode {
 
 
         if (llResult != null && llResult.isValid()){
-            double distance_from_goal = getDisatance(distance);
-            telemetry.addData("Distance from goal", distance_from_goal);
+
+
             //add mecha tag two which updates 2d/3d field
             Pose3D botpose = llResult.getBotpose_MT2();
             //limelight telemetry
@@ -212,6 +218,9 @@ public class picky_mechanum2 extends OpMode {
             double tx = llResult.getTx();
             double y = llResult.getTy();
             double a = llResult.getTa();
+            distance = y;
+            double distance_from_goal = getDisatance(distance);
+            telemetry.addData("Distance from goal", distance_from_goal);
             if (! gamepad2.dpad_down) {
                 LLResult result = limelight.getLatestResult();
                 double turretPower = 0.0;
@@ -225,6 +234,7 @@ public class picky_mechanum2 extends OpMode {
                     }
 
                     telemetry.addData("tx (deg)", "%.2f", tx);
+
                 } else {
                     telemetry.addData("Target", "None");
                 }
@@ -232,11 +242,29 @@ public class picky_mechanum2 extends OpMode {
                 turret.setPower(turretPower);
                 telemetry.addData("Turret Power", "%.2f", turretPower);
 
+
                 telemetry.update();
 
             }
         }
         telemetry.addData("turret", turret.getCurrentPosition());
+        double tu_position = turret.getCurrentPosition();
+        if(gamepad2.left_stick_button){
+            int turret_target_position;
+            turret_t_count += 1;
+            if(turret_t_count % 2 == 0){
+                turret_target_position = 269;
+            }else{
+                turret_target_position = 0;
+            }
+            turret.setTargetPosition(turret_target_position);
+            flywheel.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+            turret.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+            turret.setPower(0.75);
+        } else if(gamepad1.leftStickButtonWasReleased()) {
+            flywheel.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+            turret.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        }
         turret.setPower(gamepad2.left_stick_x/4);
 
 
@@ -244,46 +272,22 @@ public class picky_mechanum2 extends OpMode {
         shooter stuff-------------------------------------------------------------
          */
         //declare the velocity speed as double so I can modify them easier and adjust them threw out the code
-
-
-
-
-        //Adding hood and shooter tuning to better soot the distance we are aiming from #need to tune!
-//        if (llResult != null && llResult.isValid()) {
-        //double deficit_N = distance_from_goal*2.0
-        //double deficit_P = distance_from_goal*2.0
-//
-        // target_velocity_nectar += deficit_N
-        // target_velocity_pollen += deficit_P
-//
-//       if (distance_from_goal >50){
-//             hood_p = (distance_from_goal-50)/100
-//             double hood_po = hood.get_Position
-//             hood_p = Math.max(0.0, Math.min(1.0, hood_po));
-//             hood.setPosisition(hood_p);
-//        }
-
         telemetry.addData("TVN", target_velocity_nectar);
         telemetry.addData("TVP", target_velocity_pollen);
         telemetry.addData("flywheel", flywheel.getVelocity());
-        //set the velocity of the flywheel
-        if(gamepad2.left_bumper){
+
+        if (gamepad2.left_bumper) {
+            //live tuning well your holding the shoot button down
+
+            flywheel.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(P, I, D, F));
             flywheel.setVelocity(target_velocity_nectar);
-
-
-
-            telemetry.addLine("Nectar speed active");
-
-        } else if(gamepad2.right_bumper){
+        } else if (gamepad2.right_bumper) {
+            flywheel.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(P, I, D, F));
             flywheel.setVelocity(target_velocity_pollen);
-
-
-            telemetry.addLine("Pollen  speed active");
-
         } else {
-            flywheel.setPower(0);
-
+            flywheel.setVelocity(0);
         }
+
 
         //pass off--------------------------------------------------------------------
 
@@ -293,9 +297,10 @@ public class picky_mechanum2 extends OpMode {
         }else{
             passof.setPower(0);
         }
-        hood.setPosition(hood_position_two);
+
         //telemetry.update so it updates telemetry so it knows what each value is
         telemetry.update();
+        pinpoint.update();
 
     }
 

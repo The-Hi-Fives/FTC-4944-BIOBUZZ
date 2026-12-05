@@ -134,9 +134,8 @@ public class Mechanum2 extends OpMode {
 
         double target_velocity_nectar = 2100.0;
         double target_velocity_pollen = 1630.0;
-        double hood_p = 0;
         double turret_p = 0;
-        double hood_position = adjuster.getPosition();
+
         telemetry.addData("Adjuster", adjuster.getPosition());
         if(gamepad1.dpadLeftWasPressed()){
             adjuster.setPosition(0.5);
@@ -151,7 +150,6 @@ public class Mechanum2 extends OpMode {
         if (gamepad1.dpadUpWasPressed()){
             pinpoint.resetPosAndIMU();
         }
-
 
         double botHeading = pinpoint.getHeading(AngleUnit.RADIANS);
         telemetry.addData("Heading", botHeading);
@@ -229,7 +227,7 @@ public class Mechanum2 extends OpMode {
 
 
                         if (Math.abs(tx) > DEADBAND_DEG) {
-                            // Invert (-tx * KP) if your turret turns the wrong way
+
                             turretPower = Range.clip(tx * KP, -MAX_POWER, MAX_POWER);
                         }
 
@@ -247,8 +245,10 @@ public class Mechanum2 extends OpMode {
 
             }
         }
+
         telemetry.addData("turret", turret.getCurrentPosition());
         double tu_position = turret.getCurrentPosition();
+
         if(gamepad2.left_stick_button){
             int turret_target_position;
             turret_t_count += 1;
@@ -258,11 +258,11 @@ public class Mechanum2 extends OpMode {
                 turret_target_position = 0;
             }
             turret.setTargetPosition(turret_target_position);
-            flywheel.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+            turret.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
             turret.setMode(DcMotor.RunMode.RUN_TO_POSITION);
             turret.setPower(0.75);
         } else if(gamepad1.leftStickButtonWasReleased()) {
-            flywheel.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+            turret.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
             turret.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         }
         turret.setPower(gamepad2.left_stick_x/4);

@@ -31,7 +31,7 @@ public class pinpoint_FcTest extends OpMode {
     DcMotorEx flywheel;
     DcMotorEx turret;
     DcMotor passof;
-    Servo hood;
+    Servo adjuster;
 
     private GoBildaPinpointDriver pinpoint;
     private Limelight3A limelight;
@@ -94,7 +94,7 @@ public class pinpoint_FcTest extends OpMode {
         turret.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         turret.setDirection(DcMotorSimple.Direction.REVERSE);
 
-        hood = hardwareMap.get(Servo.class, "hood");
+        adjuster = hardwareMap.get(Servo.class, "adjuster");
     }
 
     public void start(){
@@ -107,8 +107,8 @@ public class pinpoint_FcTest extends OpMode {
         double target_velocity_pollen = 1630.0;
         double hood_p = 0;
         double turret_p = 0;
-        double hood_position = hood.getPosition();
-        telemetry.addData("hood", hood_position);
+
+        telemetry.addData("hood", adjuster.getPosition());
 
 
         LLResult llResult = limelight.getLatestResult();
@@ -232,24 +232,6 @@ public class pinpoint_FcTest extends OpMode {
         shooter stuff-------------------------------------------------------------
          */
         //declare the velocity speed as double so I can modify them easier and adjust them threw out the code
-
-
-
-
-        //Adding hood and shooter tuning to better soot the distance we are aming from #need  to tune!
-//        if (llResult != null && llResult.isValid()) {
-        //double deficit_N = distance_from_goal*2.0
-        //double deficit_P = distance_from_goal*2.0
-//
-        // target_velocity_nectar += deficit_N
-        // target_velocity_pollen += deficit_P
-//
-//       if (distance_from_goal >50){
-//             hood_p = (distance_from_goal-50)/100
-//             double hood_po = hood.get_Position
-//             hood_p = Math.max(0.0, Math.min(1.0, hood_po));
-//             hood.setPosisition(hood_p);
-//        }
 
         telemetry.addData("TVN", target_velocity_nectar);
         telemetry.addData("TVP", target_velocity_pollen);

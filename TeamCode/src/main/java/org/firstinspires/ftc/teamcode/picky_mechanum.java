@@ -31,7 +31,7 @@ public class picky_mechanum extends OpMode {
     DcMotorEx flywheel;
     DcMotorEx turret;
     DcMotor passof;
-    Servo hood;
+    Servo adjuster;
 
     private GoBildaPinpointDriver pinpoint;
     private Limelight3A limelight;
@@ -94,7 +94,7 @@ public class picky_mechanum extends OpMode {
         turret.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         turret.setDirection(DcMotorSimple.Direction.REVERSE);
 
-        hood = hardwareMap.get(Servo.class, "hood");
+        adjuster = hardwareMap.get(Servo.class, "adjuster");
     }
 
     public void start(){
@@ -104,10 +104,11 @@ public class picky_mechanum extends OpMode {
     @Override
     public void loop() {
         double target_velocity_nectar = 2300.0;
-        double target_velocity_pollen = 1900.0;
+        double target_velocity_pollen = 1630.0;
         double hood_p = 0;
         double turret_p = 0;
-        double hood_position = hood.getPosition();
+
+        telemetry.addData("hood", adjuster.getPosition());
 
 
         LLResult llResult = limelight.getLatestResult();
@@ -124,13 +125,13 @@ public class picky_mechanum extends OpMode {
         telemetry.addData("Heading", botHeading);
 
         // setup for driving
-        double forward = -gamepad1.left_stick_y;
-        double strafe = gamepad1.left_stick_x;
+        double forward_ = -gamepad1.left_stick_y;
+        double strafe_ = gamepad1.left_stick_x;
         double turn = gamepad1.right_stick_x;
 
         // start up the field centric's makes forward always forward!
-        double strafe_ = strafe*Math.cos(botHeading) + forward*Math.sin(botHeading);
-        double forward_ = forward*Math.cos(botHeading) - strafe*Math.sin(botHeading);
+//        double strafe_ = strafe*Math.cos(botHeading) + forward*Math.sin(botHeading);
+//        double forward_ = forward*Math.cos(botHeading) - strafe*Math.sin(botHeading);
 
         //adjusters for drive speed and a denominator to keep the motors at a constant speed of 1
         double drive_speed = gamepad1.left_trigger;
@@ -232,24 +233,6 @@ public class picky_mechanum extends OpMode {
          */
         //declare the velocity speed as double so I can modify them easier and adjust them threw out the code
 
-
-
-
-        //Adding hood and shooter tuning to better soot the distance we are aming from #need  to tune!
-//        if (llResult != null && llResult.isValid()) {
-        //double deficit_N = distance_from_goal*2.0
-        //double deficit_P = distance_from_goal*2.0
-//
-        // target_velocity_nectar += deficit_N
-        // target_velocity_pollen += deficit_P
-//
-//       if (distance_from_goal >50){
-//             hood_p = (distance_from_goal-50)/100
-//             double hood_po = hood.get_Position
-//             hood_p = Math.max(0.0, Math.min(1.0, hood_po));
-//             hood.setPosisition(hood_p);
-//        }
-
         telemetry.addData("TVN", target_velocity_nectar);
         telemetry.addData("TVP", target_velocity_pollen);
         telemetry.addData("flywheel", flywheel.getVelocity());
@@ -282,6 +265,7 @@ public class picky_mechanum extends OpMode {
         }
         //telemetry.update so it updates telemetry so it knows what each value is
         telemetry.update();
+        pinpoint.update();
     }
 
     public double getDisatance(double ty){
