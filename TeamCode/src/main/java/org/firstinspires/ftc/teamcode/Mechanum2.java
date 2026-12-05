@@ -54,6 +54,8 @@ public class Mechanum2 extends OpMode {
 
     private PIDFCoefficients pidfOrig;
     private PIDFCoefficients pidfModified;
+    double target_velocity_nectar = 2100.0;
+    double target_velocity_pollen = 1630.0;
 
     @Override
     public void init() {
@@ -101,11 +103,11 @@ public class Mechanum2 extends OpMode {
 
         pidfOrig = flywheel.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER);
 
-// 2. Apply your custom PIDF values
+//  Apply your custom PIDF values
         PIDFCoefficients pidfNew = new PIDFCoefficients(P, I, D, F);
         flywheel.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfNew);
 
-// 3. Read back the updated values to confirm they applied
+// Read back the updated values to confirm they applied
         pidfModified = flywheel.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER);
 
         turret = hardwareMap.get(DcMotorEx.class, " turret");
@@ -132,8 +134,7 @@ public class Mechanum2 extends OpMode {
 
         telemetry.addData("Run time (sec)", "%.2f", getRuntime());
 
-        double target_velocity_nectar = 2100.0;
-        double target_velocity_pollen = 1630.0;
+
         double turret_p = 0;
 
         telemetry.addData("Adjuster", adjuster.getPosition());

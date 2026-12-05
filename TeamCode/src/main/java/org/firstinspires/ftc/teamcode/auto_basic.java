@@ -126,11 +126,11 @@ public class auto_basic extends OpMode {
         shoot();
         sleep(1500);
         shoot();
+        intake.setPower(1);
         passof.setPower(1);
+        drive_forward_slower(10*250);
         sleep(3000);
-        flywheel.setVelocity(0);
-        drive_forward(10*250);
-        sleep(1000);
+        drive_backward(300);
         strafe_right(1500);
         passof.setPower(0);
     }
@@ -273,6 +273,28 @@ public class auto_basic extends OpMode {
             fRight.setPower(0);
             bRight.setPower(0);
 
+        }
+        public void drive_forward_slower(long dridistance){
+            fLeft.setPower(0.3);
+            bLeft.setPower(0.3);
+            fRight.setPower(0.3);
+            bRight.setPower(0.3);
+            sleep(dridistance);
+            fLeft.setPower(0);
+            bLeft.setPower(0);
+            fRight.setPower(0);
+            bRight.setPower(0);
+        }
+        public void drive_backward(long drivedistance){
+            fLeft.setPower(0.7);
+            bLeft.setPower(0.7);
+            fRight.setPower(0.7);
+            bRight.setPower(0.7);
+            sleep(drivedistance);
+            fLeft.setPower(0);
+            bLeft.setPower(0);
+            fRight.setPower(0);
+            bRight.setPower(0);
         }
     public double getDisatance(double ty){
         double angleToTarget = Camera_angle + ty;
